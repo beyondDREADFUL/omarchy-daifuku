@@ -186,16 +186,21 @@ BarWidget {
     return Qt.point(x, y)
   }
 
-  function syncPlace() { root.sync("place", root.placeLine()) }
+  // What Qt.callLater still has waiting runs even after the bar has dropped this
+  // widget, when its functions are gone. So everything called later looks first.
+  property bool leaving: false
+
+  function syncPlace() { if (!root.leaving) root.sync("place", root.placeLine()) }
   function syncColors() {
+    if (root.leaving) return
     root.sync("color", "color " + [root.faceColor, root.eyeColor, root.accentColor, root.heartColor].join(" "))
   }
   function syncSize() { root.sync("size", "size " + root.faceSize) }
   function syncSmooth() { if (!root.smooth || root.sent.smooth) root.sync("smooth", "smooth " + (root.smooth ? 1 : 0)) }
   // `turn` adds up, so it is told by how much. A new helper starts at 0.
   property real turnSent: 0
-  function syncRing() { root.sync("ring", ["ring"].concat(root.arcColors).join(" ")) }
-  function syncFill() { root.sync("fill", "fill " + (root.hollow ? 0 : 1)) }
+  function syncRing() { if (!root.leaving) root.sync("ring", ["ring"].concat(root.arcColors).join(" ")) }
+  function syncFill() { if (!root.leaving) root.sync("fill", "fill " + (root.hollow ? 0 : 1)) }
   function syncAlert() { root.sync("alert", "alert " + (root.calling ? 1 : 0)) }
   function syncTurn() {
     var by = root.turn - root.turnSent
@@ -206,6 +211,8 @@ BarWidget {
   function syncTracking() {
     root.sync("track", "track " + (mascotMotion.active && !pointer.hovered && !mascotMotion.reacting ? 1 : 0))
   }
+
+  function releaseFace() { if (!root.leaving) mascotMotion.release() }
 
   function poseLine(p) {
     var gaze = mascotMotion.watches(p) ? ["nan", "nan"] : [p.x || 0, p.y || 0]
@@ -308,7 +315,7 @@ BarWidget {
       function onParentChanged() { Qt.callLater(root.placeAgain) }
     }
   }
-  function placeAgain() { root.findAncestors(); root.syncPlace() }
+  function placeAgain() { if (root.leaving) return; root.findAncestors(); root.syncPlace() }
   // A safety net, should some move give no signal: look again when the user
   // stops or starts doing something, at most every five seconds. Every half
   // minute the place is told afresh, which brings back a surface that the
@@ -323,6 +330,7 @@ BarWidget {
     else root.placeAgain()
   }
   function placeAfresh() {
+    if (root.leaving) return
     root.lastFresh = Date.now()
     delete root.sent.place
     root.placeAgain()
@@ -510,6 +518,7 @@ BarWidget {
     try {
       Hyprland.refreshMonitors()
       Qt.callLater(function() {
+        if (root.leaving) return
         var states = ({})
         var monitors = Hyprland.monitors.values
         for (var i = 0; i < monitors.length; i++) {
@@ -597,7 +606,7 @@ BarWidget {
     // The bar sets heldButtons while a button is down, then sends the click.
     onHeldButtonsChanged: {
       if (heldButtons) mascotMotion.press()
-      else Qt.callLater(mascotMotion.release)
+      else Qt.callLater(root.releaseFace)
     }
     onPressed: function(button) {
       if (button === Qt.RightButton) mascotMotion.treat()
@@ -815,7 +824,7 @@ BarWidget {
     root.bondLoaded = false
   }
   function readBond() {
-    if (!root.cursorReaderOwner || root.bondLoaded) return
+    if (root.leaving || !root.cursorReaderOwner || root.bondLoaded) return
     var value = 0
     bondFile.reload()
     try { value = JSON.parse(bondFile.text()).bond } catch (error) { }
@@ -901,5 +910,5 @@ BarWidget {
     if (displayIdle.isIdle) root.handleIdleState(true)
     if (root.cursorReaderOwner) Qt.callLater(root.readBond)
   }
-  Component.onDestruction: { root.saveBond(); if (counted && service) service.eyes-- }
+  Component.onDestruction: { root.leaving = true; root.saveBond(); if (counted && service) service.eyes-- }
 }
