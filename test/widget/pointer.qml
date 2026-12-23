@@ -22,6 +22,8 @@ ShellRoot {
       function hideTooltip(t) {}
       function showTooltip(t, x) {}
     }
+    // The bar's own area under its widgets: a double click there changes its background.
+    MouseArea { id: under; property int doubles: 0; anchors.fill: parent; onDoubleClicked: function(mouse) { doubles++; mouse.accepted = true } }
     Item {
       id: slot
       x: 50; width: 40; height: 26
@@ -61,6 +63,13 @@ ShellRoot {
         ev.mouseMove(slot, x + 4, 10, 10, 0, 0)
         console.log("ROUTE pet", m.calls[m.calls.length - 1])
         step("left", () => ev.mouseClick(slot, x, 13, Qt.LeftButton, 0, 10))
+        slot.w.close(); slot.w.clickedAt = 0
+        const seen = []
+        ev.mouseMove(slot, x, 13, 700, 0, 0)
+        for (let i = 0; i < 3; i++) { ev.mouseDoubleClickSequence(slot, x, 13, Qt.LeftButton, 0, 10); seen.push(slot.w.popupOpen) }
+        ev.mouseClick(slot, x, 13, Qt.LeftButton, 0, 10); seen.push(slot.w.popupOpen)
+        console.log("ROUTE fast", seen.join(","), under.doubles)
+        slot.w.close(); ev.mouseMove(slot, x, 13, 30, 0, 0)
         step("right", () => ev.mouseClick(slot, x, 13, Qt.RightButton, 0, 10))
         step("middle", () => ev.mouseClick(slot, x, 13, Qt.MiddleButton, 0, 10))
         step("wheel", () => ev.mouseWheel(slot, x, 13, 0, 0, 0, 120, 10))

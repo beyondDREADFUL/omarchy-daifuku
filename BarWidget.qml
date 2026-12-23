@@ -462,14 +462,14 @@ BarWidget {
   readonly property bool opened: popupOpen
   function letGo() { cooling.restart() }
   Timer { id: cooling; interval: 30000; onTriggered: if (root.popupOpen || pointer.hovered) restart(); else panelLoader.active = false }
-  // Fast clicks after the first are play, up to a dizzy one, and leave the
-  // panel as it is.
+  // Every click opens or closes. Fast ones after the first are play as well, up
+  // to a dizzy one, but only on the face and not on the words beside it.
   function clicked() {
     var now = Date.now(), more = now - clickedAt < 900
     clickedAt = now
     if (root.bar) { root.bar.hideTooltip(faceButton); root.bar.hideTooltip(faceContainer) }
-    mascotMotion.poke()
-    if (!more) root.toggle()
+    if (!more || pointer.hovered) mascotMotion.poke()
+    root.toggle()
   }
   function openThread(t) { if (service) service.openThread(t); close() }
   function act(t, action) {
@@ -590,6 +590,15 @@ BarWidget {
         console.warn("daifuku: cursor reader data rejected: " + String(error))
       }
     }
+  }
+
+  // The bar passes the second of two fast clicks down as a double click, and
+  // changes its own background with it when nothing here takes it. It is one more
+  // click. Under the button, so it gets nothing else.
+  MouseArea {
+    anchors.fill: root
+    acceptedButtons: Qt.LeftButton
+    onDoubleClicked: function(mouse) { mouse.accepted = true; root.clicked() }
   }
 
   WidgetButton {

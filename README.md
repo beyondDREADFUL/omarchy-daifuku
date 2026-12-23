@@ -41,7 +41,7 @@ If you use T3 Live, turn it off first with `omarchy plugin disable siam.t3-live`
 |---|---|
 | Hover | greets you, and shows a waiting question in full |
 | Click | opens or closes the pop-up |
-| Click five times fast | gets dizzy |
+| Click the face five times fast | gets dizzy |
 | Rub it | blushes, and drops the "!" |
 | Right-click, middle-click | eats a treat, has a party |
 | Up, Down, Enter, Esc | pick a thread, open it, close the pop-up |

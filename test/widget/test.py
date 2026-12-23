@@ -188,6 +188,9 @@ def inputs(s):
     def calls(code): return c.js("m.calls = []; " + code + "; return m.calls")
     check("clicks: left pokes, right treats, middle parties", calls("b.triggerPress(1); b.triggerPress(2); b.triggerPress(4)") == ["poke", "treat", "party"])
     check("wheel: scrolled, nothing for 0", calls("b.wheelMoved(120); b.wheelMoved(-15); b.wheelMoved(0)") == ["scrolled 120", "scrolled -15"])
+    fast = c.js("w.close(); w.clickedAt = 0; m.calls = []; var r = []; for (var i = 0; i < 5; i++) { b.triggerPress(1); r.push(w.popupOpen) } w.close(); return [r, m.calls]")
+    check("fast clicks on the words: each opens or closes, one poke", fast == [[True, False, True, False, True], ["poke"]], fast)
+    c.js("w.clickedAt = 0")
     calls("b.heldButtons = 1; b.heldButtons = 0; b.triggerPress(1)"); time.sleep(.05)
     check("left click from the bar: press, poke, then release", c.js("return m.calls") == ["press", "poke", "release"], c.js("return m.calls"))
     calls("b.heldButtons = 1; b.heldButtons = 0"); time.sleep(.05)
@@ -266,7 +269,7 @@ def pointer():
     env.update(OW_DIR=c.dir, QT_QPA_PLATFORM="offscreen", XDG_RUNTIME_DIR=d + "/run", QS_DISABLE_CRASH_HANDLER="1")
     out = subprocess.run(["timeout", "15", "quickshell", "-n", "-p", d + "/shell.qml"], env=env, capture_output=True, text=True)
     got = re.findall(r"ROUTE (.*?)(?:\x1b|$)", out.stdout + out.stderr, re.M)
-    want = ["hover true greet,pet 0 0", "pet pet 4 -3", "left press,poke", "right treat", "middle party", "wheel scrolled 120", "drag press", "left-slot false"]
+    want = ["hover true greet,pet 0 0", "pet pet 4 -3", "left press,poke", "fast false,false,false,true 0", "right treat", "middle party", "wheel scrolled 120", "drag press", "left-slot false"]
     check("pointer: hover, petting, clicks, wheel and drag reach the face through the bar's drag area", [g.replace(",release", "") for g in got] == want, got or (out.stdout + out.stderr)[-600:])
 
 COMPARE = (("one kill -9", {}, 1), ("one segfault", {}, 1), ("one clean exit", {}, 1), ("dies once before `ready`", {"die": "0", "hello": "", "once": "1"}, 0),
