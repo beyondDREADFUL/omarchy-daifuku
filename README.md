@@ -7,14 +7,16 @@ A mochi with a filling. [Mochi](https://github.com/beyondDREADFUL/omarchy-mochi)
 - **The face** shows a "!" for as long as a question waits, smiles when a thread finishes and sulks when one fails. Rub it to say you have seen the question.
 - **A click** opens who needs you, what is running and how much is left of your AI plans.
 
-## Two rings
+## Two looks
 
-Switch at the bottom of the pop-up, or with `omarchy bar set beyond.daifuku ring outline`.
+The ring of agents is there in both. What changes is the face inside it.
 
-| `ring` | |
-|---|---|
-| `both` | Hollow while the agents work, filled in when there is something to see |
-| `outline` | Always filled |
+| `face` | While agents work | When one needs you, finishes or fails |
+|---|---|---|
+| `hollow` (default) | Only the ring and the eyes | The face fills in, so you notice it |
+| `filled` | The whole face | The whole face |
+
+With no agents running, both show the plain face without a ring. Switch at the bottom of the pop-up, or with `omarchy bar set beyond.daifuku face filled`.
 
 ## Install
 

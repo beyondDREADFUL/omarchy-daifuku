@@ -68,9 +68,9 @@ BarWidget {
   readonly property bool musicWanted: flag("music", true)
   // Off goes from pose to pose, which spares the compositor most of its work.
   readonly property bool smooth: flag("smooth", true)
-  // "both": hollow while the agents work, filled when there is something to
-  // see. "outline": always filled.
-  readonly property string ringStyle: choice("ring", ["both", "outline"], "both")
+  // "hollow": see-through while the agents work, filled in when there is
+  // something to see. "filled": always filled. The ring is there in both.
+  readonly property string faceStyle: choice("face", ["hollow", "filled"], "hollow")
   // Leaves 2 px of bar on each side, for the hops. 14 is the helper's least.
   readonly property int faceSize: Math.max(14, Math.min(
     ({ small: 16, normal: 18, large: 21 })[root.sizeName], root.barSize - 4))
@@ -394,8 +394,8 @@ BarWidget {
   readonly property real turn: service ? service.turn : 0
   readonly property string arcPhases: tells ? service.flash !== "" && service.arcPhases === "" ? service.flash : service.arcPhases : ""
   readonly property var arcColors: arcPhases === "" ? [] : arcPhases.split(",").map(function(p) { return String(root.phaseOn(p, root.pal.bg)) })
-  readonly property bool hollow: ringStyle === "both" && arcPhases !== "" && !calling && service.flash === ""
-    && !mascotMotion.reacting && !pointer.hovered && !popupOpen
+  readonly property bool hollow: faceStyle === "hollow" && arcPhases !== "" && !calling && service.flash === ""
+    && !mascotMotion.reacting && !pointer.hovered
 
   function onSurface(hex, surface, target) { return Model.readable(hex, String(surface), root.pal.fg, target) }
   function phaseOn(phase, surface, target) { return onSurface(Model.phaseColor(phase, root.pal), surface, target) }
@@ -477,7 +477,7 @@ BarWidget {
       case "dismiss": s.dismiss(t); return
     }
   }
-  function chooseRing(name) { Util.execArgv(["omarchy", "bar", "set", "beyond.daifuku", "ring", name]) }
+  function chooseFace(name) { Util.execArgv(["omarchy", "bar", "set", "beyond.daifuku", "face", name]) }
   LazyLoader { id: panelLoader; component: AgentPanel { widget: root; chip: faceContainer } }
 
   // A question in full, so a look is enough to know if it can wait.

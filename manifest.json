@@ -19,7 +19,7 @@
     "category": "AI",
     "allowMultiple": false,
     "defaults": {
-      "ring": "both",
+      "face": "hollow",
       "screen": "",
       "personality": "normal",
       "size": "normal",
@@ -35,15 +35,15 @@
     },
     "schema": [
       {
-        "key": "ring",
+        "key": "face",
         "type": "enum",
-        "label": "Ring",
+        "label": "Face",
         "options": [
-          "both",
-          "outline"
+          "hollow",
+          "filled"
         ],
-        "defaultValue": "both",
-        "description": "Both is hollow while agents work and fills in when there is something to see. Outline is always filled."
+        "defaultValue": "hollow",
+        "description": "The ring of agents is there either way. Hollow: only the ring and the eyes while agents work, and the face fills in when one needs you, finishes or fails. Filled: the whole face, always."
       },
       {
         "key": "screen",

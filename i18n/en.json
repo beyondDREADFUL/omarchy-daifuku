@@ -96,7 +96,7 @@
   "unreachable": "Can't reach T3 Code",
   "trying": "Trying again every 30 seconds",
   "left": "%1% left",
-  "ring": "Ring",
-  "ring.both": "Both",
-  "ring.outline": "Outline"
+  "face": "Face",
+  "face.hollow": "Hollow while working",
+  "face.filled": "Always filled"
 }

@@ -373,22 +373,41 @@ KeyboardPanel {
       Item {
         width: parent.width
         height: looks.height
-        Label { anchors.verticalCenter: looks.verticalCenter; text: strings.t("ring"); color: panel.quiet; font.pixelSize: Style.font.bodySmall }
+        Label { anchors.verticalCenter: looks.verticalCenter; text: strings.t("face"); color: panel.quiet; font.pixelSize: Style.font.bodySmall }
         Row {
           id: looks
           anchors.right: parent.right
           spacing: Style.space(4)
           Repeater {
-            model: ["both", "outline"]
+            model: ["hollow", "filled"]
             Item {
               id: look
               required property string modelData
-              readonly property bool chosen: widget.ringStyle === modelData
-              width: lookLabel.implicitWidth + Style.space(18)
+              readonly property bool chosen: widget.faceStyle === modelData
+              width: lookLabel.x + lookLabel.implicitWidth + Style.space(9)
               height: lookLabel.implicitHeight + Style.space(8)
               Lit { anchors.fill: parent; on: look.chosen || lookMouse.containsMouse }
-              Label { id: lookLabel; anchors.centerIn: parent; text: strings.t("ring." + look.modelData); color: look.chosen ? panel.ink : panel.quiet; font.pixelSize: Style.font.bodySmall }
-              MouseArea { id: lookMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: widget.chooseRing(look.modelData) }
+              // A small drawing of it: the ring, and the face in it or only its eyes.
+              Rectangle {
+                id: lookFace
+                readonly property bool full: look.modelData === "filled"
+                readonly property color hue: lookLabel.color
+                x: Style.space(8)
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.round(Style.space(8)) * 2
+                height: width
+                radius: width / 2
+                color: "transparent"
+                border.width: 1
+                border.color: hue
+                Rectangle { visible: lookFace.full; anchors.centerIn: parent; width: parent.width - 6; height: width; radius: width / 2; color: lookFace.hue }
+                Repeater {
+                  model: 2
+                  Rectangle { required property int index; x: lookFace.width / 2 - 3 + index * 4; y: lookFace.height / 2 - 2; width: 2; height: 4; color: lookFace.full ? panel.surface : lookFace.hue }
+                }
+              }
+              Label { id: lookLabel; x: lookFace.x + lookFace.width + Style.space(6); anchors.verticalCenter: parent.verticalCenter; text: strings.t("face." + look.modelData); color: look.chosen ? panel.ink : panel.quiet; font.pixelSize: Style.font.bodySmall }
+              MouseArea { id: lookMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: widget.chooseFace(look.modelData) }
             }
           }
         }
