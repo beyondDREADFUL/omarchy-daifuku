@@ -1,11 +1,15 @@
 import QtQuick
 import qs.Commons
 import qs.Ui
+import "kit" as Motion
 
 // The pop-up around AgentCard, and its keys. BarWidget makes it when the
 // pointer comes near and lets go of it when it is of no use.
 KeyboardPanel {
   id: panel
+
+  Motion.Grow { panel: panel }
+
 
   required property var widget
   required property Item chip
