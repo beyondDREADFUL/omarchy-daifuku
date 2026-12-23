@@ -48,7 +48,7 @@ If you use T3 Live, turn it off first with `omarchy plugin disable siam.t3-live`
 
 `omarchy-shell beyond.daifuku toggle` opens the pop-up from a shortcut, and `omarchy-shell beyond.daifuku.face react hop` plays a reaction. All settings are listed in `manifest.json`.
 
-It reads T3 Code's database on this machine, and on linked machines it can reach over ssh. It sends a message to a thread only when you press Resume, or when a limit you chose "On reset" for ends. Claude usage comes from `t3 usage limits`, which reads the numbers T3 Code has saved and never asks Claude itself, at most every five minutes and only when you point at the face or open the pop-up; account addresses are not kept.
+It reads T3 Code's database on this machine, and on linked machines it can reach over ssh. It sends a message to a thread only when you press Resume, or when a limit you chose "On reset" for ends. Claude usage comes from `t3 usage limits`, which reads the numbers T3 Code has saved and never asks Claude itself, at most every five minutes and only at the start and when you point at the face or open the pop-up; account addresses are not kept.
 
 ## Tests
 

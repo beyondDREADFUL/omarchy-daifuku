@@ -181,6 +181,9 @@ Item {
   property var usage: []
   property real usageAt: 0
   function refreshUsage() {
+    // What is known shows at once, and the new numbers take its place.
+    var kept = Model.keptUsage(root.usage, Date.now())
+    if (JSON.stringify(kept) !== JSON.stringify(root.usage)) root.usage = kept
     if (usageReader.running || Date.now() - root.usageAt < 300000) return
     root.usageAt = Date.now()
     usageReader.running = true
@@ -188,7 +191,18 @@ Item {
   Process {
     id: usageReader
     command: ["bash", "-lc", "exec timeout 20 t3 usage limits 2>/dev/null | head -c 200000"]
-    stdout: StdioCollector { onStreamFinished: { var list = Model.usageOf(text, Date.now()); if (list) root.usage = list } }
+    stdout: StdioCollector { onStreamFinished: { var list = Model.usageOf(text, Date.now()); if (!list) return; root.usage = list; usageFile.setText(JSON.stringify(list) + "\n") } }
+  }
+
+  // Kept over a restart, so the first pop-up has them too.
+  FileView {
+    id: usageFile
+    atomicWrites: true
+    printErrors: false
+    onLoaded: {
+      if (root.usage.length) return
+      try { root.usage = Model.keptUsage(JSON.parse(text()), Date.now()) } catch (e) { }
+    }
   }
 
   function localPath(name) {
@@ -467,7 +481,7 @@ Item {
   Process {
     running: true
     command: ["mkdir", "-p", root.stateDir]
-    onExited: planFile.path = root.stateDir + "/plan.json"
+    onExited: { planFile.path = root.stateDir + "/plan.json"; usageFile.path = root.stateDir + "/usage.json"; root.refreshUsage() }
   }
 
   FileView {

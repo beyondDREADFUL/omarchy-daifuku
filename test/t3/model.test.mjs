@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 import vm from "node:vm"
 
 const src = readFileSync(new URL("../../Model.js", import.meta.url), "utf8").replace(".pragma library", "")
-const names = "parseHosts parseLine owner planExpired merge count stateKey transitions keys asking markStale glyph limitPhase snoozed dismissed actions toastText readable inkOn contrast phaseColor projectColor prLook t3Palette luminance stepText doingText lead brief briefStep kind barHeight stepsOf lastStep newestSaying tipLines prText permText escapeMarkup safeArg elapsed threadUrl usageOf urgent until askLines paceOf"
+const names = "parseHosts parseLine owner planExpired merge count stateKey transitions keys asking markStale glyph limitPhase snoozed dismissed actions toastText readable inkOn contrast phaseColor projectColor prLook t3Palette luminance stepText doingText lead brief briefStep kind barHeight stepsOf lastStep newestSaying tipLines prText permText escapeMarkup safeArg elapsed threadUrl usageOf urgent until askLines paceOf keptUsage"
 const M = vm.runInThisContext(`(() => { ${src}\nreturn { ${names.split(" ").join(", ")} } })()`)
 
 const env = "7262cf01-c98b-4af8-af5f-e943001b545d"
@@ -282,6 +282,11 @@ assert.deepEqual(usage([other, null, claude([{ label: "Weekly", remainingPercent
   [{ key: "session", used: 0, reset: 0, span: 0 }, { key: "weekly", used: 91, reset: Date.parse("2026-12-30T07:00:00Z"), span: 10080 * 60000 }])
 assert.deepEqual(usage([claude([{ label: "Session", remainingPercent: "7" }, null])]), [])
 assert.deepEqual(usage([other]), [])
+const kept = list => JSON.parse(JSON.stringify(M.keptUsage(list, at)))
+assert.deepEqual(kept([{ key: "session", used: 66, reset: at - 1, span: 5, email: "a@b" }, { key: "weekly", used: 9, reset: at + 5, span: 7 }]),
+  [{ key: "session", used: 0, reset: 0, span: 5 }, { key: "weekly", used: 9, reset: at + 5, span: 7 }])
+assert.deepEqual(kept([{ key: "<b>", used: 1, reset: 1, span: 1 }, { key: "weekly", used: "9", reset: 1, span: 1 }]), [])
+assert.deepEqual(kept({}), [])
 assert.equal(M.paceOf({ reset: at + 60000, span: 240000 }, at), 75)
 assert.equal(M.paceOf({ reset: at + 480000, span: 240000 }, at), 0)
 assert.equal(M.paceOf({ reset: 0, span: 240000 }, at), -1)

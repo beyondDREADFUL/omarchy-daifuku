@@ -570,6 +570,18 @@ function usageOf(text, now) {
   return out
 }
 
+// Numbers kept from before, checked like any other input. A limit that has
+// reset since then starts over.
+function keptUsage(list, now) {
+  if (!Array.isArray(list)) return []
+  return list.slice(0, 2).filter(function(u) {
+    return u && (u.key === "session" || u.key === "weekly") && [u.used, u.reset, u.span].every(function(n) { return typeof n === "number" && isFinite(n) && n >= 0 })
+  }).map(function(u) {
+    var over = u.reset > 0 && u.reset <= now
+    return { key: u.key, used: over ? 0 : Math.min(100, Math.round(u.used)), reset: over ? 0 : u.reset, span: u.span }
+  })
+}
+
 // How much of a limit an even use of it would have taken by now, 0 to 100, or
 // -1 when its length or its end is not known.
 function paceOf(use, now) {
