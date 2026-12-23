@@ -66,7 +66,8 @@ Item {
     yScale: 0.92 + 0.08 * root.grown
   }
 
-  // The soft shadow a Mac puts under what floats. It lies beside the card, not in
+  // The shadow under a card from the menu bar in macOS 27, measured: black,
+  // 14%, sigma 18, 6 down. It lies beside the card, not in
   // it, since the card crops what it holds while it changes size.
   RectangularShadow {
     parent: root.card ? root.card.parent : root
@@ -78,11 +79,10 @@ Item {
     height: root.card ? root.card.height : 0
     radius: root.card ? root.card.radius : 0
     opacity: root.card ? root.card.opacity : 0
-    blur: Style.space(36)
-    spread: -Style.space(3)
-    offset: Qt.vector2d(0, Style.space(9))
-    // Fainter on light themes, where black weighs more.
-    color: Qt.rgba(0, 0, 0, Commons.Color.popups.background.hslLightness > 0.5 ? 0.24 : 0.45)
+    blur: 42
+    spread: 2
+    offset: Qt.vector2d(0, 6)
+    color: Qt.rgba(0, 0, 0, 0.14)
     transform: Scale {
       origin.x: root.panel.growOrigin ? root.panel.growOrigin.x : 0
       origin.y: root.panel.growOrigin ? root.panel.growOrigin.y : 0
