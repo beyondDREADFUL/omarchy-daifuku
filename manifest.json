@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "id": "beyond.daifuku",
+  "name": "Daifuku",
+  "version": "1.0.0",
+  "author": "beyondDREADFUL, based on OmiWink by Anugrah Vibi and T3 Live by Ehsanul Haque Siam",
+  "description": "Mochi, filled with your T3 Code agents: a ring with an arc for every thread, what they are doing, and a pop-up with who needs you and what is left of your AI plans.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Daifuku",
+    "description": "Mochi with a ring of your T3 Code agents.",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaults": {
+      "ring": "both",
+      "screen": "",
+      "personality": "normal",
+      "size": "normal",
+      "colorful": true,
+      "attentionSeconds": 3,
+      "sleepMinutes": 5,
+      "music": true,
+      "smooth": true,
+      "notify": true,
+      "colors": "T3",
+      "linked": true,
+      "sshHosts": ""
+    },
+    "schema": [
+      {
+        "key": "ring",
+        "type": "enum",
+        "label": "Ring",
+        "options": [
+          "both",
+          "outline"
+        ],
+        "defaultValue": "both",
+        "description": "Both is hollow while agents work and fills in when there is something to see. Outline is always filled."
+      },
+      {
+        "key": "screen",
+        "type": "string",
+        "label": "Screen, by model or connector",
+        "defaultValue": "",
+        "description": "Comma separated, the first connected one gets the face, e.g. DP-5, HDMI-A-1. Empty means the first screen."
+      },
+      {
+        "key": "personality",
+        "type": "enum",
+        "label": "Personality",
+        "options": [
+          "calm",
+          "normal",
+          "lively"
+        ],
+        "defaultValue": "normal",
+        "description": "How often it does something by itself."
+      },
+      {
+        "key": "size",
+        "type": "enum",
+        "label": "Size",
+        "options": [
+          "small",
+          "normal",
+          "large"
+        ],
+        "defaultValue": "normal",
+        "description": "16, 18 or 21 pixels, less where the bar is too thin for it."
+      },
+      {
+        "key": "colorful",
+        "type": "boolean",
+        "label": "Colorful hearts and sparkles",
+        "defaultValue": true,
+        "description": "Uses the theme's accent and urgent colors, or pink and yellow if the theme has none. Off draws everything in the face's own color."
+      },
+      {
+        "key": "attentionSeconds",
+        "type": "integer",
+        "label": "Attention (seconds)",
+        "min": 1,
+        "max": 15,
+        "step": 1,
+        "defaultValue": 3,
+        "description": "How long it keeps watching the pointer after it stops."
+      },
+      {
+        "key": "sleepMinutes",
+        "type": "integer",
+        "label": "Falls asleep after (minutes)",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "defaultValue": 5,
+        "description": "Without the mouse or keyboard being used. 0 means never."
+      },
+      {
+        "key": "music",
+        "type": "boolean",
+        "label": "Dance to music",
+        "defaultValue": true,
+        "description": "Sways while a media player plays a track."
+      },
+      {
+        "key": "smooth",
+        "type": "boolean",
+        "label": "Smooth movement",
+        "defaultValue": true,
+        "description": "Off moves from pose to pose like a pixel character, which takes much less work to show."
+      },
+      {
+        "key": "notify",
+        "type": "boolean",
+        "label": "Notifications",
+        "defaultValue": true,
+        "description": "When a thread needs you or finishes, and once more if a question waits 5 minutes."
+      },
+      {
+        "key": "colors",
+        "type": "enum",
+        "label": "Ring colors",
+        "options": [
+          "T3",
+          "Theme"
+        ],
+        "defaultValue": "T3",
+        "description": "T3 Code's own colors, or those of the theme."
+      },
+      {
+        "key": "linked",
+        "type": "boolean",
+        "label": "Linked machines",
+        "defaultValue": true,
+        "description": "Also show threads of T3 Code's linked environments that this machine can reach over key-based ssh."
+      },
+      {
+        "key": "sshHosts",
+        "type": "string",
+        "label": "Other machines",
+        "defaultValue": "",
+        "description": "More machines that run T3 Code, as ssh hosts separated by commas."
+      }
+    ]
+  },
+  "license": "MIT"
+}
