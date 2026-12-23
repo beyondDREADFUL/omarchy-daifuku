@@ -1,5 +1,7 @@
 import QtQuick
+import QtQuick.Effects
 import qs.Commons
+import qs.Commons as Commons
 
 // Makes a bar card grow out of its icon a little more than Omarchy's own 3%,
 // the same way the menu does, and only once the card is really on screen, so
@@ -62,6 +64,31 @@ Item {
     origin.y: root.panel.growOrigin.y
     xScale: 0.92 + 0.08 * root.grown
     yScale: 0.92 + 0.08 * root.grown
+  }
+
+  // The soft shadow a Mac puts under what floats. It lies beside the card, not in
+  // it, since the card crops what it holds while it changes size.
+  RectangularShadow {
+    parent: root.card ? root.card.parent : root
+    visible: root.card !== null
+    z: -1
+    x: root.card ? root.card.x : 0
+    y: root.card ? root.card.y : 0
+    width: root.card ? root.card.width : 0
+    height: root.card ? root.card.height : 0
+    radius: root.card ? root.card.radius : 0
+    opacity: root.card ? root.card.opacity : 0
+    blur: Style.space(36)
+    spread: -Style.space(3)
+    offset: Qt.vector2d(0, Style.space(9))
+    // Fainter on light themes, where black weighs more.
+    color: Qt.rgba(0, 0, 0, Commons.Color.popups.background.hslLightness > 0.5 ? 0.24 : 0.45)
+    transform: Scale {
+      origin.x: root.panel.growOrigin ? root.panel.growOrigin.x : 0
+      origin.y: root.panel.growOrigin ? root.panel.growOrigin.y : 0
+      xScale: growth.xScale
+      yScale: growth.yScale
+    }
   }
 
   Component.onCompleted: {
