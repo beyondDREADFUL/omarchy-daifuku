@@ -98,6 +98,21 @@ Item {
     }
   }
 
+  // A Mac keeps the arrow over its cards; the hand is for links on a page. The
+  // cards' buttons ask for the hand, Omarchy's own too, so they are asked to
+  // stop: once a second, as rows come and go while the card is open.
+  function arrows(item) {
+    if (item.cursorShape === Qt.PointingHandCursor) item.cursorShape = Qt.ArrowCursor
+    for (var i = 0; i < item.children.length; i++) arrows(item.children[i])
+  }
+  Timer {
+    interval: 1000
+    repeat: true
+    triggeredOnStart: true
+    running: root.open && root.onScreen && root.card !== null
+    onTriggered: root.arrows(root.card)
+  }
+
   Component.onCompleted: {
     if (!panel.growOrigin) return
     for (var item = parent, i = 0; item && i < 4; item = item.parent, i++) {
