@@ -66,6 +66,13 @@ Item {
     yScale: 0.92 + 0.08 * root.grown
   }
 
+  // Hangs right under the bar, one pixel off it, as menus and cards do in
+  // macOS 27. Its distance to the sides of the screen stays as it was.
+  Binding {
+    target: root.panel; property: "gap"; value: 1
+    when: root.panel !== null && "gap" in root.panel
+  }
+
   // The shadow under a card from the menu bar in macOS 27, measured: black,
   // 14%, sigma 18, 6 down. It lies beside the card, not in
   // it, since the card crops what it holds while it changes size.
