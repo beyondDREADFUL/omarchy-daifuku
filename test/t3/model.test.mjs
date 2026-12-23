@@ -279,12 +279,12 @@ const usage = accounts => JSON.parse(JSON.stringify(M.usageOf(JSON.stringify({ a
 const claude = windows => ({ driver: "claudeAgent", displayName: "Claude", email: "a@b.c", limits: { windows } })
 const other = { driver: "antigravity", displayName: "Antigravity", limits: { windows: [{ label: "Weekly", remainingPercent: 3 }] } }
 assert.deepEqual(usage([other, null, claude([{ label: "Weekly", remainingPercent: 9.4, resetsAt: "2026-12-30T07:00:00Z", windowDurationMins: 10080 }, { label: "Opus", remainingPercent: 1 }, { label: "Session", remainingPercent: 3, resetsAt: "2026-12-23T09:00:00Z" }])]),
-  [{ key: "session", used: 0, reset: 0, span: 0 }, { key: "weekly", used: 91, reset: Date.parse("2026-12-30T07:00:00Z"), span: 10080 * 60000 }])
+  [{ key: "session", used: 0, reset: 0, span: 0, checked: 0 }, { key: "weekly", used: 91, reset: Date.parse("2026-12-30T07:00:00Z"), span: 10080 * 60000, checked: 0 }])
 assert.deepEqual(usage([claude([{ label: "Session", remainingPercent: "7" }, null])]), [])
 assert.deepEqual(usage([other]), [])
 const kept = list => JSON.parse(JSON.stringify(M.keptUsage(list, at)))
 assert.deepEqual(kept([{ key: "session", used: 66, reset: at - 1, span: 5, email: "a@b" }, { key: "weekly", used: 9, reset: at + 5, span: 7 }]),
-  [{ key: "session", used: 0, reset: 0, span: 5 }, { key: "weekly", used: 9, reset: at + 5, span: 7 }])
+  [{ key: "session", used: 0, reset: 0, span: 5, checked: 0 }, { key: "weekly", used: 9, reset: at + 5, span: 7, checked: 0 }])
 assert.deepEqual(kept([{ key: "<b>", used: 1, reset: 1, span: 1 }, { key: "weekly", used: "9", reset: 1, span: 1 }]), [])
 assert.deepEqual(kept({}), [])
 assert.equal(M.paceOf({ reset: at + 60000, span: 240000 }, at), 75)

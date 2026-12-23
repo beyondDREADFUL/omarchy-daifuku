@@ -175,16 +175,17 @@ Item {
   property bool reachable: false
 
   // ---- AI usage ----
-  // Read from T3 Code's own saved copy, never from Claude: asking Claude on
-  // every open would get the user rate limited. At most every five minutes,
-  // also when a read fails. The addresses in it are not kept.
+  // Asked of T3 Code on this machine, which answers with what it last heard,
+  // and never of Claude: that on every open would get the user rate limited.
+  // A read costs half a second of work, so at most one every 15 seconds. The
+  // addresses in it are not kept.
   property var usage: []
   property real usageAt: 0
   function refreshUsage() {
     // What is known shows at once, and the new numbers take its place.
     var kept = Model.keptUsage(root.usage, Date.now())
     if (JSON.stringify(kept) !== JSON.stringify(root.usage)) root.usage = kept
-    if (usageReader.running || Date.now() - root.usageAt < 300000) return
+    if (usageReader.running || Date.now() - root.usageAt < 15000) return
     root.usageAt = Date.now()
     usageReader.running = true
   }

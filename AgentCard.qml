@@ -281,6 +281,13 @@ Column {
         heat: widget.phaseOn("perm", card.surface, 3)
       }
     }
+    // Said when T3 Code has not heard from Claude for a while.
+    Note {
+      readonly property real age: usage.count > 0 && card.service.usage[0].checked > 0 ? card.now - card.service.usage[0].checked : 0
+      width: parent.width
+      visible: age >= 120000
+      text: strings.t("checked").arg(Model.until(Math.floor(age / 60000) * 60000))
+    }
   }
 
   // How the face looks: one control with two halves.

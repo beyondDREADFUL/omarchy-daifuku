@@ -98,6 +98,7 @@
   "usage.session": "Claude session",
   "usage.weekly": "Claude weekly",
   "used": "%1% used",
+  "checked": "Last checked %1 ago",
   "resetsIn": "Resets in %1",
   "pace.over": "%1% over pace",
   "pace.under": "%1% under pace",

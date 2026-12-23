@@ -42,6 +42,8 @@ KeyboardPanel {
     onCloseRequested: panel.close()
 
     Timer { interval: 1000; repeat: true; running: panel.visible; onTriggered: card.now = Date.now() }
+    // Fresh numbers for as long as somebody looks.
+    Timer { interval: 20000; repeat: true; running: panel.visible; onTriggered: if (panel.service) panel.service.refreshUsage() }
     AgentCard { id: card; width: parent.width; widget: panel.widget; live: panel.visible }
   }
 }

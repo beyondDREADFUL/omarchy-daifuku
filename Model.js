@@ -565,7 +565,7 @@ function usageOf(text, now) {
     var span = typeof w.windowDurationMins === "number" && w.windowDurationMins > 0 ? w.windowDurationMins * 60000 : 0
     // Reset since it was last looked up.
     if (reset > 0 && reset <= now) { used = 0; reset = 0 }
-    out.push({ key: label.toLowerCase(), used: used, reset: reset, span: span })
+    out.push({ key: label.toLowerCase(), used: used, reset: reset, span: span, checked: time(claude.limits.checkedAt) })
   })
   return out
 }
@@ -578,7 +578,7 @@ function keptUsage(list, now) {
     return u && (u.key === "session" || u.key === "weekly") && [u.used, u.reset, u.span].every(function(n) { return typeof n === "number" && isFinite(n) && n >= 0 })
   }).map(function(u) {
     var over = u.reset > 0 && u.reset <= now
-    return { key: u.key, used: over ? 0 : Math.min(100, Math.round(u.used)), reset: over ? 0 : u.reset, span: u.span }
+    return { key: u.key, used: over ? 0 : Math.min(100, Math.round(u.used)), reset: over ? 0 : u.reset, span: u.span, checked: u.checked > 0 ? Number(u.checked) : 0 }
   })
 }
 
