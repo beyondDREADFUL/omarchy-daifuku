@@ -739,6 +739,9 @@ BarWidget {
     Behavior on opacity { NumberAnimation { duration: Style.duration(root.saying ? 180 : 120); easing.type: Easing.OutCubic } }
     x: root.faceRoom + Style.space(6)
     anchors.verticalCenter: parent.verticalCenter
+    // On the clock's line: the capitals in the middle of the bar, a point up.
+    anchors.verticalCenterOffset: Math.round((wordMetrics.descent - wordMetrics.ascent + wordMetrics.tightBoundingRect("0").height) / 2) - 1
+    FontMetrics { id: wordMetrics; font: words.font }
     text: root.said.text
     live: root.seen
     // The ring has the color.
@@ -746,7 +749,8 @@ BarWidget {
     Behavior on color { ColorAnimation { duration: Style.duration(160) } }
     font.family: root.barFont
     font.pixelSize: Style.font.body
-    font.weight: root.pressing ? Font.DemiBold : Font.Normal
+    // Medium, as the clock and a Mac's menu bar.
+    font.weight: root.pressing ? Font.Bold : Font.Medium
     roll: !motion.functional
   }
 
