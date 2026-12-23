@@ -1,5 +1,7 @@
 # Daifuku
 
+![Two rows of round faces in a ring of colored arcs. While agents work, the first row shows only the ring and the eyes and the second the whole face. In both, a yellow arc and an exclamation mark show that one needs you, and a green ring and a smile that it is done](preview.png)
+
 A mochi with a filling. [Mochi](https://github.com/beyondDREADFUL/omarchy-mochi)'s face sits in your [Omarchy](https://omarchy.org) bar, and your [T3 Code](https://t3.codes) agents are the ring around it.
 
 - **The ring** has one arc for every thread, up to six, in the color of what it is doing. It turns a notch when something happens.
@@ -20,16 +22,16 @@ With no agents running, both show the plain face without a ring. Switch at the b
 
 ## Install
 
-Copy this folder to `~/.config/omarchy/plugins/beyond.daifuku`, then:
+You need Omarchy's Quattro shell and T3 Code. This adds Daifuku, builds the small program that draws it, and restarts the bar:
 
 ```sh
+sudo pacman -S --needed gcc pkgconf wayland wayland-protocols
+omarchy plugin add https://github.com/beyondDREADFUL/omarchy-daifuku.git --enable
 ~/.config/omarchy/plugins/beyond.daifuku/native/build.sh
-omarchy plugin enable beyond.daifuku
-omarchy bar put beyond.daifuku --section centerEnd
 omarchy restart shell
 ```
 
-The build needs `gcc pkgconf wayland wayland-protocols`. Turn T3 Live off first (`omarchy plugin disable siam.t3-live`): together they would tell you everything twice.
+If you use T3 Live, turn it off first with `omarchy plugin disable siam.t3-live`. Together they would tell you everything twice.
 
 ## Use
 
@@ -52,4 +54,4 @@ It reads T3 Code's database on this machine, and on linked machines it can reach
 
 ## Thanks
 
-The face is based on [OmiWink](https://github.com/anugrahvibi/OmiWink) by Anugrah Vibi, and the agents on T3 Live by Ehsanul Haque Siam. MIT licensed, like both.
+The face is based on [OmiWink](https://github.com/anugrahvibi/OmiWink) by Anugrah Vibi, and the agents on [T3 Live](https://github.com/EhsanulHaqueSiam/omarchy-t3-live) by Ehsanul Haque Siam. MIT licensed, like both.
