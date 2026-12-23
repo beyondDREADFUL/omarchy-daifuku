@@ -175,9 +175,8 @@ Item {
   property bool reachable: false
 
   // ---- AI usage ----
-  // Asked of T3 Code on this machine, which answers with what it last heard,
-  // and never of Claude: that on every open would get the user rate limited.
-  // A read costs half a second of work, so at most one every 15 seconds. The
+  // Reading asks T3 Code on this machine what it last heard, which bothers
+  // nobody but costs half a second of work: at most every 15 seconds. The
   // addresses in it are not kept.
   property var usage: []
   property real usageAt: 0
@@ -185,14 +184,78 @@ Item {
     // What is known shows at once, and the new numbers take its place.
     var kept = Model.keptUsage(root.usage, Date.now())
     if (JSON.stringify(kept) !== JSON.stringify(root.usage)) root.usage = kept
-    if (usageReader.running || Date.now() - root.usageAt < 15000) return
+    if (usageReader.running || usageChecker.running || Date.now() - root.usageAt < 15000) return
     root.usageAt = Date.now()
     usageReader.running = true
   }
   Process {
     id: usageReader
     command: ["bash", "-lc", "exec timeout 20 t3 usage limits 2>/dev/null | head -c 200000"]
-    stdout: StdioCollector { onStreamFinished: { var list = Model.usageOf(text, Date.now()); if (!list) return; root.usage = list; usageFile.setText(JSON.stringify(list) + "\n") } }
+    stdout: StdioCollector { onStreamFinished: { root.heardUsage(Model.usageOf(text, Date.now())) } }
+    // Opened just now, and T3 had nothing newer: on to the check.
+    onExited: if (Date.now() - root.lookedAt < 6000) Qt.callLater(root.freshUsage)
+  }
+  function heardUsage(list) {
+    var before = root.usage.length ? root.usage[0].checked : 0
+    // T3 has no numbers after a check that failed. The last ones stay, with
+    // their age, unless they are from another part of the day.
+    if (list && (list.length || Date.now() - before > 6 * 3600000)) {
+      root.usage = list
+      usageFile.setText(JSON.stringify(list) + "\n")
+    }
+    if (root.checkRead) {
+      root.checkRead = false
+      endCheck(!!list && list.length > 0 && list[0].checked > before)
+    }
+  }
+
+  // T3 Code itself checks with Claude every 5 minutes. While the pop-up is
+  // open it is asked to check now, as its refresh button does. Claude turns
+  // away who asks too often, so Model.mayCheck keeps the tries apart.
+  property var tried: ({ at: 0, failed: 0 })
+  property bool triedKnown: false
+  property bool checkRead: false
+  property real lookedAt: 0
+  // Called on opening and every few seconds while open.
+  function freshUsage() {
+    var now = Date.now()
+    root.lookedAt = now
+    if (usageReader.running || usageChecker.running || root.checkRead || !root.triedKnown) return
+    var may = Model.mayCheck(root.tried, now)
+    // T3 may have newer numbers already.
+    if (!root.usage.length || now - root.usageAt >= (may ? 15000 : 60000)) {
+      if (!root.usage.length || Model.usageAged(root.usage, now)) refreshUsage()
+      return
+    }
+    if (!may || !Model.usageAged(root.usage, now) || !root.usage[0].account) return
+    // Written down first: a crash or restart midway still counts as a try.
+    setTried({ at: now, failed: root.tried.failed })
+    usageChecker.account = root.usage[0].account
+    usageChecker.running = true
+  }
+  function setTried(t) { root.tried = t; triedFile.setText(JSON.stringify(t) + "\n") }
+  function endCheck(worked) { setTried({ at: root.tried.at, failed: worked ? 0 : Math.min(3, root.tried.failed + 1) }) }
+  Process {
+    id: usageChecker
+    property string account: ""
+    command: ["bash", "-lc", "exec timeout -s INT 60 python3 -I \"$1\" \"$2\" 2>/dev/null", "daifuku", root.localPath("refresh_limits.py"), account]
+    onExited: function(code) {
+      if (code !== 0) { root.endCheck(false); return }
+      root.checkRead = true
+      root.usageAt = Date.now()
+      usageReader.running = true
+    }
+  }
+  FileView {
+    id: triedFile
+    atomicWrites: true
+    printErrors: false
+    onLoaded: {
+      if (root.triedKnown) return
+      try { root.tried = Model.keptTry(JSON.parse(text()), Date.now()) } catch (e) { }
+      root.triedKnown = true
+    }
+    onLoadFailed: root.triedKnown = true
   }
 
   // Kept over a restart, so the first pop-up has them too.
@@ -482,7 +545,7 @@ Item {
   Process {
     running: true
     command: ["mkdir", "-p", root.stateDir]
-    onExited: { planFile.path = root.stateDir + "/plan.json"; usageFile.path = root.stateDir + "/usage.json"; root.refreshUsage() }
+    onExited: { planFile.path = root.stateDir + "/plan.json"; usageFile.path = root.stateDir + "/usage.json"; triedFile.path = root.stateDir + "/usage-tried.json"; root.refreshUsage() }
   }
 
   FileView {

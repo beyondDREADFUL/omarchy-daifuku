@@ -445,7 +445,7 @@ BarWidget {
   property real clickedAt: 0
   function open() {
     if (!root.cursorReaderOwner || popupOpen) return
-    if (service) service.refreshUsage()
+    if (service) { service.refreshUsage(); service.freshUsage() }
     panelLoader.active = true
     popupOpen = true
   }

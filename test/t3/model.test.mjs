@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 import vm from "node:vm"
 
 const src = readFileSync(new URL("../../Model.js", import.meta.url), "utf8").replace(".pragma library", "")
-const names = "parseHosts parseLine owner planExpired merge count stateKey transitions keys asking markStale glyph limitPhase snoozed dismissed actions toastText readable inkOn contrast phaseColor projectColor prLook t3Palette luminance stepText doingText lead brief briefStep kind barHeight stepsOf lastStep newestSaying tipLines prText permText escapeMarkup safeArg elapsed threadUrl usageOf urgent until askLines paceOf keptUsage"
+const names = "parseHosts parseLine owner planExpired merge count stateKey transitions keys asking markStale glyph limitPhase snoozed dismissed actions toastText readable inkOn contrast phaseColor projectColor prLook t3Palette luminance stepText doingText lead brief briefStep kind barHeight stepsOf lastStep newestSaying tipLines prText permText escapeMarkup safeArg elapsed threadUrl usageOf urgent until askLines paceOf keptUsage accountOf usageAged mayCheck keptTry"
 const M = vm.runInThisContext(`(() => { ${src}\nreturn { ${names.split(" ").join(", ")} } })()`)
 
 const env = "7262cf01-c98b-4af8-af5f-e943001b545d"
@@ -279,12 +279,12 @@ const usage = accounts => JSON.parse(JSON.stringify(M.usageOf(JSON.stringify({ a
 const claude = windows => ({ driver: "claudeAgent", displayName: "Claude", email: "a@b.c", limits: { windows } })
 const other = { driver: "antigravity", displayName: "Antigravity", limits: { windows: [{ label: "Weekly", remainingPercent: 3 }] } }
 assert.deepEqual(usage([other, null, claude([{ label: "Weekly", remainingPercent: 9.4, resetsAt: "2026-12-30T07:00:00Z", windowDurationMins: 10080 }, { label: "Opus", remainingPercent: 1 }, { label: "Session", remainingPercent: 3, resetsAt: "2026-12-23T09:00:00Z" }])]),
-  [{ key: "session", used: 0, reset: 0, span: 0, checked: 0 }, { key: "weekly", used: 91, reset: Date.parse("2026-12-30T07:00:00Z"), span: 10080 * 60000, checked: 0 }])
+  [{ key: "session", used: 0, reset: 0, span: 0, checked: 0, account: "" }, { key: "weekly", used: 91, reset: Date.parse("2026-12-30T07:00:00Z"), span: 10080 * 60000, checked: 0, account: "" }])
 assert.deepEqual(usage([claude([{ label: "Session", remainingPercent: "7" }, null])]), [])
 assert.deepEqual(usage([other]), [])
 const kept = list => JSON.parse(JSON.stringify(M.keptUsage(list, at)))
 assert.deepEqual(kept([{ key: "session", used: 66, reset: at - 1, span: 5, email: "a@b" }, { key: "weekly", used: 9, reset: at + 5, span: 7 }]),
-  [{ key: "session", used: 0, reset: 0, span: 5, checked: 0 }, { key: "weekly", used: 9, reset: at + 5, span: 7, checked: 0 }])
+  [{ key: "session", used: 0, reset: 0, span: 5, checked: 0, account: "" }, { key: "weekly", used: 9, reset: at + 5, span: 7, checked: 0, account: "" }])
 assert.deepEqual(kept([{ key: "<b>", used: 1, reset: 1, span: 1 }, { key: "weekly", used: "9", reset: 1, span: 1 }]), [])
 assert.deepEqual(kept({}), [])
 assert.equal(M.paceOf({ reset: at + 60000, span: 240000 }, at), 75)
@@ -300,6 +300,22 @@ assert.equal(M.until(-5), "")
 const tone = t => t.auto ? "waiting" : t.state
 assert.equal(M.urgent([{ state: "working" }, { state: "failed" }, { state: "input", n: 1 }], tone).n, 1)
 assert.equal(M.urgent([{ state: "limited", auto: true }, { state: "working" }], tone), null)
+// Asking Claude: only for old numbers, a minute apart, and slower after failing.
+assert.equal(usage([{ ...claude([{ label: "Session", remainingPercent: 3 }]), id: "7262cf01:claudeAgent_main" }])[0].account, "claudeAgent_main")
+for (const bad of ["-I", "a b", "a;b", "", "a".repeat(101), 7, undefined]) assert.equal(M.accountOf(bad), "")
+assert.equal(M.usageAged([], at), false)
+assert.equal(M.usageAged([{ checked: at - 59999 }], at), false)
+assert.equal(M.usageAged([{ checked: at - 60000 }], at), true)
+assert.equal(M.usageAged([{ checked: 0 }], at), true)
+for (const [failed, minutes] of [[0, 1], [1, 5], [2, 15], [3, 60], [9, 60]]) {
+  assert.equal(M.mayCheck({ at: at - minutes * 60000 + 1, failed }, at), false)
+  assert.equal(M.mayCheck({ at: at - minutes * 60000, failed }, at), true)
+}
+assert.equal(M.mayCheck({ at: 0, failed: 0 }, at), true)
+assert.equal(M.mayCheck(M.keptTry({ at: at + 1e9, failed: 0 }, at), at), false)
+const tries = t => JSON.parse(JSON.stringify(M.keptTry(t, at)))
+assert.deepEqual(tries({ at: at - 5, failed: 2 }), { at: at - 5, failed: 2 })
+for (const bad of [null, 3, {}, { at: "1", failed: 0 }, { at: -1, failed: 0 }]) assert.deepEqual(tries(bad), { at: 0, failed: 0 })
 console.log("usage and urgency ok")
 
 const asked = M.askLines([["Title", "Should the ring stay hollow while an agent works, or be filled all the time?"], ["b", "x".repeat(200)], ["c", ""], ["d", "e"]])

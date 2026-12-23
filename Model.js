@@ -557,7 +557,7 @@ function usageOf(text, now) {
   if (!data || !Array.isArray(data.accounts)) return null
   var claude = data.accounts.slice(0, 12).filter(function(a) { return a && a.driver === "claudeAgent" && a.limits && Array.isArray(a.limits.windows) })[0]
   if (!claude) return []
-  var out = []
+  var out = [], account = accountOf(String(claude.id || "").split(":").pop())
   ;["Session", "Weekly"].forEach(function(label) {
     var w = claude.limits.windows.slice(0, 20).filter(function(x) { return x && x.label === label })[0]
     if (!w || typeof w.remainingPercent !== "number" || !isFinite(w.remainingPercent)) return
@@ -565,7 +565,7 @@ function usageOf(text, now) {
     var span = typeof w.windowDurationMins === "number" && w.windowDurationMins > 0 ? w.windowDurationMins * 60000 : 0
     // Reset since it was last looked up.
     if (reset > 0 && reset <= now) { used = 0; reset = 0 }
-    out.push({ key: label.toLowerCase(), used: used, reset: reset, span: span, checked: time(claude.limits.checkedAt) })
+    out.push({ key: label.toLowerCase(), used: used, reset: reset, span: span, checked: time(claude.limits.checkedAt), account: account })
   })
   return out
 }
@@ -578,8 +578,30 @@ function keptUsage(list, now) {
     return u && (u.key === "session" || u.key === "weekly") && [u.used, u.reset, u.span].every(function(n) { return typeof n === "number" && isFinite(n) && n >= 0 })
   }).map(function(u) {
     var over = u.reset > 0 && u.reset <= now
-    return { key: u.key, used: over ? 0 : Math.min(100, Math.round(u.used)), reset: over ? 0 : u.reset, span: u.span, checked: u.checked > 0 ? Number(u.checked) : 0 }
+    return { key: u.key, used: over ? 0 : Math.min(100, Math.round(u.used)), reset: over ? 0 : u.reset, span: u.span, checked: u.checked > 0 ? Number(u.checked) : 0, account: accountOf(u.account) }
   })
+}
+
+// T3 Code's own name for the Claude account, which is handed to a command.
+function accountOf(name) { return typeof name === "string" && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(name) ? name : "" }
+
+// Whether the numbers are a minute old or more.
+function usageAged(list, now) {
+  return list.length > 0 && !(now - list[0].checked < 60000)
+}
+
+// Whether Claude may be asked again. Never within a minute of the last time,
+// and after a try that brought nothing not for 5 minutes, then 15, then an
+// hour. A time ahead of the clock counts as just now.
+function mayCheck(tried, now) {
+  var wait = [1, 5, 15, 60][Math.max(0, Math.min(3, tried.failed))] * 60000
+  return !(tried.at > 0) || now - tried.at >= wait
+}
+
+// The last try, kept over a restart so that restarting asks no sooner.
+function keptTry(kept, now) {
+  var ok = kept && [kept.at, kept.failed].every(function(n) { return typeof n === "number" && isFinite(n) && n >= 0 })
+  return ok ? { at: Math.min(kept.at, now), failed: Math.min(3, Math.floor(kept.failed)) } : { at: 0, failed: 0 }
 }
 
 // How much of a limit an even use of it would have taken by now, 0 to 100, or
