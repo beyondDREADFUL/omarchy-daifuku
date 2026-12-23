@@ -7,7 +7,9 @@ A mochi with a filling. [Mochi](https://github.com/beyondDREADFUL/omarchy-mochi)
 - **The ring** has one arc for every thread, up to six, in the color of what it is doing. It turns a notch when something happens.
 - **The words** beside it say what the leading thread is doing.
 - **The face** shows a "!" for as long as a question waits, smiles when a thread finishes and sulks when one fails. Rub it to say you have seen the question.
-- **A click** opens who needs you, what is running and how much is left of your Claude session and week.
+- **A click** opens who needs you, what is running and how much of your Claude session and week you have used.
+
+The usage bars fill with what you have used. The marker is where an even pace would be by now: past it you are over, before it you are under.
 
 ## Two looks
 

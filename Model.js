@@ -561,12 +561,20 @@ function usageOf(text, now) {
   ;["Session", "Weekly"].forEach(function(label) {
     var w = claude.limits.windows.slice(0, 20).filter(function(x) { return x && x.label === label })[0]
     if (!w || typeof w.remainingPercent !== "number" || !isFinite(w.remainingPercent)) return
-    var reset = time(w.resetsAt), left = Math.round(Math.max(0, Math.min(100, w.remainingPercent)))
+    var reset = time(w.resetsAt), used = Math.round(100 - Math.max(0, Math.min(100, w.remainingPercent)))
+    var span = typeof w.windowDurationMins === "number" && w.windowDurationMins > 0 ? w.windowDurationMins * 60000 : 0
     // Reset since it was last looked up.
-    if (reset > 0 && reset <= now) { left = 100; reset = 0 }
-    out.push({ key: label.toLowerCase(), left: left, reset: reset })
+    if (reset > 0 && reset <= now) { used = 0; reset = 0 }
+    out.push({ key: label.toLowerCase(), used: used, reset: reset, span: span })
   })
   return out
+}
+
+// How much of a limit an even use of it would have taken by now, 0 to 100, or
+// -1 when its length or its end is not known.
+function paceOf(use, now) {
+  if (!(use.reset > now) || !(use.span > 0)) return -1
+  return Math.max(0, Math.min(100, 100 * (1 - (use.reset - now) / use.span)))
 }
 
 // The one that needs you most: a question, else a stop that needs a hand.

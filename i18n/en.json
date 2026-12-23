@@ -97,7 +97,10 @@
   "trying": "Trying again every 30 seconds",
   "usage.session": "Claude session",
   "usage.weekly": "Claude weekly",
-  "left": "%1% left",
+  "used": "%1% used",
+  "pace.over": "%1% over pace",
+  "pace.under": "%1% under pace",
+  "pace.on": "On pace",
   "face": "Face",
   "face.hollow": "Hollow while working",
   "face.filled": "Always filled"

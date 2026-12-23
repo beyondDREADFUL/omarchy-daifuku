@@ -330,27 +330,45 @@ KeyboardPanel {
           Item {
             id: plan
             required property var modelData
+            // Where an even use would be, and how far past that it is.
+            readonly property real pace: Model.paceOf(modelData, panel.now)
+            readonly property int over: pace < 0 ? 0 : Math.round(modelData.used - pace)
+            readonly property bool hot: over > 2
+            readonly property color heat: widget.phaseOn("perm", panel.surface, 4.5)
             width: card.width
-            height: planName.implicitHeight
+            height: planName.implicitHeight + (pace < 0 ? 0 : planPace.implicitHeight + Style.space(1))
             Label { id: planName; width: Style.space(112); text: strings.t("usage." + plan.modelData.key); font.pixelSize: Style.font.bodySmall }
-            Rectangle {
+            Item {
+              id: planBar
               anchors.left: planName.right
-              anchors.right: planLeft.left
-              anchors.margins: Style.space(10)
-              anchors.verticalCenter: parent.verticalCenter
+              anchors.right: planUsed.left
+              anchors.rightMargin: Style.space(10)
+              anchors.verticalCenter: planName.verticalCenter
               height: Style.space(4)
-              radius: height / 2
-              color: Qt.rgba(panel.ink.r, panel.ink.g, panel.ink.b, 0.16)
-              Rectangle { width: Math.max(plan.modelData.left > 0 ? height : 0, parent.width * plan.modelData.left / 100); height: parent.height; radius: height / 2; color: panel.ink }
+              readonly property real full: Math.max(plan.modelData.used > 0 ? height : 0, width * plan.modelData.used / 100)
+              readonly property real mark: Math.round(width * plan.pace / 100)
+              Rectangle { anchors.fill: parent; radius: height / 2; color: Qt.rgba(panel.ink.r, panel.ink.g, panel.ink.b, 0.16) }
+              Rectangle { width: planBar.full; height: parent.height; radius: height / 2; color: plan.hot ? plan.heat : panel.ink }
+              // What was in order up to the marker.
+              Rectangle { visible: plan.hot; width: Math.min(planBar.full, planBar.mark); height: parent.height; radius: height / 2; color: panel.ink }
+              Rectangle {
+                visible: plan.pace >= 0
+                x: Math.max(0, Math.min(parent.width - width, planBar.mark - width / 2))
+                anchors.verticalCenter: parent.verticalCenter
+                width: 4
+                height: Style.space(12)
+                color: panel.surface
+                Rectangle { anchors.centerIn: parent; width: 2; height: parent.height; color: panel.ink }
+              }
             }
             Label {
-              id: planLeft
+              id: planUsed
               anchors.right: planReset.left
               width: Style.space(62)
               horizontalAlignment: Text.AlignRight
-              text: strings.t("left").arg(plan.modelData.left)
+              text: strings.t("used").arg(plan.modelData.used)
               font.pixelSize: Style.font.bodySmall
-              font.weight: plan.modelData.left <= 10 ? Font.Bold : Font.Normal
+              font.weight: plan.modelData.used >= 90 ? Font.Bold : Font.Normal
               font.features: { "tnum": 1 }
             }
             Label {
@@ -360,6 +378,17 @@ KeyboardPanel {
               horizontalAlignment: Text.AlignRight
               text: Model.until(plan.modelData.reset - panel.now)
               color: panel.quiet
+              font.pixelSize: Style.font.bodySmall
+              font.features: { "tnum": 1 }
+            }
+            Label {
+              id: planPace
+              visible: plan.pace >= 0
+              anchors.left: planName.right
+              anchors.right: parent.right
+              anchors.bottom: parent.bottom
+              text: Math.abs(plan.over) <= 2 ? strings.t("pace.on") : strings.t(plan.over > 0 ? "pace.over" : "pace.under").arg(Math.abs(plan.over))
+              color: plan.hot ? plan.heat : panel.quiet
               font.pixelSize: Style.font.bodySmall
               font.features: { "tnum": 1 }
             }

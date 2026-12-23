@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 import vm from "node:vm"
 
 const src = readFileSync(new URL("../../Model.js", import.meta.url), "utf8").replace(".pragma library", "")
-const names = "parseHosts parseLine owner planExpired merge count stateKey transitions keys asking markStale glyph limitPhase snoozed dismissed actions toastText readable inkOn contrast phaseColor projectColor prLook t3Palette luminance stepText doingText lead brief briefStep kind barHeight stepsOf lastStep newestSaying tipLines prText permText escapeMarkup safeArg elapsed threadUrl usageOf urgent until askLines"
+const names = "parseHosts parseLine owner planExpired merge count stateKey transitions keys asking markStale glyph limitPhase snoozed dismissed actions toastText readable inkOn contrast phaseColor projectColor prLook t3Palette luminance stepText doingText lead brief briefStep kind barHeight stepsOf lastStep newestSaying tipLines prText permText escapeMarkup safeArg elapsed threadUrl usageOf urgent until askLines paceOf"
 const M = vm.runInThisContext(`(() => { ${src}\nreturn { ${names.split(" ").join(", ")} } })()`)
 
 const env = "7262cf01-c98b-4af8-af5f-e943001b545d"
@@ -278,10 +278,14 @@ const at = Date.parse("2026-12-23T10:00:00Z")
 const usage = accounts => JSON.parse(JSON.stringify(M.usageOf(JSON.stringify({ accounts }), at)))
 const claude = windows => ({ driver: "claudeAgent", displayName: "Claude", email: "a@b.c", limits: { windows } })
 const other = { driver: "antigravity", displayName: "Antigravity", limits: { windows: [{ label: "Weekly", remainingPercent: 3 }] } }
-assert.deepEqual(usage([other, null, claude([{ label: "Weekly", remainingPercent: 9.4, resetsAt: "2026-12-30T07:00:00Z" }, { label: "Opus", remainingPercent: 1 }, { label: "Session", remainingPercent: 3, resetsAt: "2026-12-23T09:00:00Z" }])]),
-  [{ key: "session", left: 100, reset: 0 }, { key: "weekly", left: 9, reset: Date.parse("2026-12-30T07:00:00Z") }])
+assert.deepEqual(usage([other, null, claude([{ label: "Weekly", remainingPercent: 9.4, resetsAt: "2026-12-30T07:00:00Z", windowDurationMins: 10080 }, { label: "Opus", remainingPercent: 1 }, { label: "Session", remainingPercent: 3, resetsAt: "2026-12-23T09:00:00Z" }])]),
+  [{ key: "session", used: 0, reset: 0, span: 0 }, { key: "weekly", used: 91, reset: Date.parse("2026-12-30T07:00:00Z"), span: 10080 * 60000 }])
 assert.deepEqual(usage([claude([{ label: "Session", remainingPercent: "7" }, null])]), [])
 assert.deepEqual(usage([other]), [])
+assert.equal(M.paceOf({ reset: at + 60000, span: 240000 }, at), 75)
+assert.equal(M.paceOf({ reset: at + 480000, span: 240000 }, at), 0)
+assert.equal(M.paceOf({ reset: 0, span: 240000 }, at), -1)
+assert.equal(M.paceOf({ reset: at + 1, span: 0 }, at), -1)
 assert.equal(M.usageOf("no", at), null)
 assert.equal(M.usageOf("{}", at), null)
 assert.equal(M.until(130 * 60000), "2h 10m")
