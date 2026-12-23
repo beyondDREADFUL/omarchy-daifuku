@@ -6,7 +6,7 @@ SHELL = "/usr/share/omarchy/shell"
 PREV = os.environ.get("PREV", "")
 ROOT = tempfile.mkdtemp(prefix="daifuku-widget-")
 FAST = dict(restartDelays=[100, 200, 300])
-FILES = ("BarWidget.qml", "Face.qml", "Ring.qml", "Ticker.qml", "BarMotion.qml", "Model.js", "cursor_reader.py")
+FILES = ("BarWidget.qml", "Face.qml", "Ring.qml", "Ticker.qml", "UsageMeter.qml", "BarMotion.qml", "Model.js", "cursor_reader.py")
 results, lock = [], threading.Lock()
 
 def check(what, ok, detail=""):

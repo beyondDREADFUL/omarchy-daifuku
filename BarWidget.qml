@@ -732,7 +732,8 @@ BarWidget {
     anchors.verticalCenter: parent.verticalCenter
     text: root.said.text
     live: root.seen
-    color: root.pressing ? root.phaseOn(root.said.tone, root.pal.bg, 4.5) : root.faceColor
+    // The ring has the color.
+    color: root.faceColor
     Behavior on color { ColorAnimation { duration: Style.duration(160) } }
     font.family: root.barFont
     font.pixelSize: Style.font.body

@@ -9,7 +9,7 @@ A mochi with a filling. [Mochi](https://github.com/beyondDREADFUL/omarchy-mochi)
 - **The face** shows a "!" for as long as a question waits, smiles when a thread finishes and sulks when one fails. Rub it to say you have seen the question.
 - **A click** opens who needs you, what is running and how much of your Claude session and week you have used.
 
-The usage bars fill with what you have used. The marker is where an even pace would be by now: past it you are over, before it you are under.
+The usage bars fill with what you have used. The track is lighter up to where an even pace would be by now: fill past it and you are over, stay inside it and you are under.
 
 ## Two looks
 
