@@ -175,12 +175,13 @@ Item {
   property bool reachable: false
 
   // ---- AI usage ----
-  // T3 Code's own record of each account's limits. Asked for when somebody is
-  // about to look, at most every two minutes. The addresses in it are not kept.
+  // Read from T3 Code's own saved copy, never from Claude: asking Claude on
+  // every open would get the user rate limited. At most every five minutes,
+  // also when a read fails. The addresses in it are not kept.
   property var usage: []
   property real usageAt: 0
   function refreshUsage() {
-    if (usageReader.running || Date.now() - root.usageAt < 120000) return
+    if (usageReader.running || Date.now() - root.usageAt < 300000) return
     root.usageAt = Date.now()
     usageReader.running = true
   }
