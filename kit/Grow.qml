@@ -119,6 +119,9 @@ Item {
       if (!("shown" in item) || !("borderSpec" in item)) continue
       item.transform = [growth]
       card = item
+      // The area round the card asks for the hand over the bar.
+      for (var j = 0; item.parent && j < item.parent.children.length; j++)
+        if ("hoveringBar" in item.parent.children[j]) item.parent.children[j].cursorShape = Qt.ArrowCursor
       if (open) { grown = 0; start() }
       return
     }
