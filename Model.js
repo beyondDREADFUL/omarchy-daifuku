@@ -549,25 +549,24 @@ function threadUrl(t) {
   return "t3code://threads/" + t.env + "/" + t.id
 }
 
-// Each account's tightest limit out of `t3 usage limits`, or null when that
-// says nothing. Only a name, a number and a time are taken from it.
+// Claude's session and weekly limits out of `t3 usage limits`, or null when
+// that says nothing. Only a number and a time are taken from it.
 function usageOf(text, now) {
   var data
   try { data = JSON.parse(text) } catch (e) { return null }
   if (!data || !Array.isArray(data.accounts)) return null
-  return data.accounts.slice(0, 12).map(function(a) {
-    var windows = a && a.limits && Array.isArray(a.limits.windows) ? a.limits.windows.slice(0, 20) : []
-    var tight = null
-    windows.forEach(function(w) {
-      if (!w || typeof w.remainingPercent !== "number" || !isFinite(w.remainingPercent)) return
-      var reset = time(w.resetsAt), left = Math.max(0, Math.min(100, w.remainingPercent))
-      // Reset since it was last looked up.
-      if (reset > 0 && reset <= now) { left = 100; reset = 0 }
-      if (!tight || left < tight.left) tight = { left: Math.round(left), reset: reset, label: clip(w.label, 24) }
-    })
-    var name = clip(a && a.displayName, 24)
-    return tight && name ? Object.assign({ name: name }, tight) : null
-  }).filter(function(a) { return a !== null }).slice(0, 6)
+  var claude = data.accounts.slice(0, 12).filter(function(a) { return a && a.driver === "claudeAgent" && a.limits && Array.isArray(a.limits.windows) })[0]
+  if (!claude) return []
+  var out = []
+  ;["Session", "Weekly"].forEach(function(label) {
+    var w = claude.limits.windows.slice(0, 20).filter(function(x) { return x && x.label === label })[0]
+    if (!w || typeof w.remainingPercent !== "number" || !isFinite(w.remainingPercent)) return
+    var reset = time(w.resetsAt), left = Math.round(Math.max(0, Math.min(100, w.remainingPercent)))
+    // Reset since it was last looked up.
+    if (reset > 0 && reset <= now) { left = 100; reset = 0 }
+    out.push({ key: label.toLowerCase(), left: left, reset: reset })
+  })
+  return out
 }
 
 // The one that needs you most: a question, else a stop that needs a hand.

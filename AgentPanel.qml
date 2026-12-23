@@ -332,7 +332,7 @@ KeyboardPanel {
             required property var modelData
             width: card.width
             height: planName.implicitHeight
-            Label { id: planName; width: Style.space(84); text: plan.modelData.name; font.pixelSize: Style.font.bodySmall }
+            Label { id: planName; width: Style.space(112); text: strings.t("usage." + plan.modelData.key); font.pixelSize: Style.font.bodySmall }
             Rectangle {
               anchors.left: planName.right
               anchors.right: planLeft.left

@@ -4,7 +4,7 @@
   "name": "Daifuku",
   "version": "1.0.0",
   "author": "beyondDREADFUL, based on OmiWink by Anugrah Vibi and T3 Live by Ehsanul Haque Siam",
-  "description": "Mochi, filled with your T3 Code agents: a ring with an arc for every thread, what they are doing, and a pop-up with who needs you and what is left of your AI plans.",
+  "description": "Mochi, filled with your T3 Code agents: a ring with an arc for every thread, what they are doing, and a pop-up with who needs you and what is left of your Claude limits.",
   "kinds": [
     "service",
     "bar-widget"

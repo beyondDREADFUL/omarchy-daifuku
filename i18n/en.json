@@ -95,6 +95,8 @@
   "nothingRunning": "Nothing is running",
   "unreachable": "Can't reach T3 Code",
   "trying": "Trying again every 30 seconds",
+  "usage.session": "Claude session",
+  "usage.weekly": "Claude weekly",
   "left": "%1% left",
   "face": "Face",
   "face.hollow": "Hollow while working",

@@ -7,7 +7,7 @@ A mochi with a filling. [Mochi](https://github.com/beyondDREADFUL/omarchy-mochi)
 - **The ring** has one arc for every thread, up to six, in the color of what it is doing. It turns a notch when something happens.
 - **The words** beside it say what the leading thread is doing.
 - **The face** shows a "!" for as long as a question waits, smiles when a thread finishes and sulks when one fails. Rub it to say you have seen the question.
-- **A click** opens who needs you, what is running and how much is left of your AI plans.
+- **A click** opens who needs you, what is running and how much is left of your Claude session and week.
 
 ## Two looks
 
@@ -46,7 +46,7 @@ If you use T3 Live, turn it off first with `omarchy plugin disable siam.t3-live`
 
 `omarchy-shell beyond.daifuku toggle` opens the pop-up from a shortcut, and `omarchy-shell beyond.daifuku.face react hop` plays a reaction. All settings are listed in `manifest.json`.
 
-It reads T3 Code's database on this machine, and on linked machines it can reach over ssh. It sends a message to a thread only when you press Resume, or when a limit you chose "On reset" for ends. Plan usage comes from `t3 usage limits`, at most every two minutes and only when you point at the face or open the pop-up; account addresses are not kept.
+It reads T3 Code's database on this machine, and on linked machines it can reach over ssh. It sends a message to a thread only when you press Resume, or when a limit you chose "On reset" for ends. Claude usage comes from `t3 usage limits`, at most every two minutes and only when you point at the face or open the pop-up; account addresses are not kept.
 
 ## Tests
 

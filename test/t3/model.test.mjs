@@ -273,18 +273,15 @@ assert.equal(M.planExpired({ resetAt: 0, ended: 0, dismissed: 5 * H }, 19 * H), 
 
 console.log("model tests passed")
 
-// AI usage: the tightest limit, a reset that has passed, and nothing else kept.
+// AI usage: Claude's two limits, a reset that has passed, and nothing else kept.
 const at = Date.parse("2026-12-23T10:00:00Z")
-const use = M.usageOf(JSON.stringify({ accounts: [
-  { displayName: "Claude", email: "a@b.c", limits: { windows: [
-    { label: "Session", remainingPercent: 72, resetsAt: "2026-12-23T13:10:00Z" }, { label: "Weekly", remainingPercent: 9.4, resetsAt: "2026-12-30T07:00:00Z" }] } },
-  { displayName: "<img src=x>".repeat(9), limits: { windows: [{ label: "Weekly", remainingPercent: 3, resetsAt: "2026-12-23T09:00:00Z" }] } },
-  { displayName: "None", limits: null }, null, { displayName: 5, limits: { windows: [{ remainingPercent: "7" }, { remainingPercent: 7 }] } }] }), at)
-assert.equal(use.length, 2)
-assert.deepEqual({ ...use[0] }, { name: "Claude", left: 9, reset: Date.parse("2026-12-30T07:00:00Z"), label: "Weekly" })
-assert.equal(use[1].left, 100)
-assert.equal(use[1].name.length, 24)
-assert.ok(!JSON.stringify(use).includes("@"))
+const usage = accounts => JSON.parse(JSON.stringify(M.usageOf(JSON.stringify({ accounts }), at)))
+const claude = windows => ({ driver: "claudeAgent", displayName: "Claude", email: "a@b.c", limits: { windows } })
+const other = { driver: "antigravity", displayName: "Antigravity", limits: { windows: [{ label: "Weekly", remainingPercent: 3 }] } }
+assert.deepEqual(usage([other, null, claude([{ label: "Weekly", remainingPercent: 9.4, resetsAt: "2026-12-30T07:00:00Z" }, { label: "Opus", remainingPercent: 1 }, { label: "Session", remainingPercent: 3, resetsAt: "2026-12-23T09:00:00Z" }])]),
+  [{ key: "session", left: 100, reset: 0 }, { key: "weekly", left: 9, reset: Date.parse("2026-12-30T07:00:00Z") }])
+assert.deepEqual(usage([claude([{ label: "Session", remainingPercent: "7" }, null])]), [])
+assert.deepEqual(usage([other]), [])
 assert.equal(M.usageOf("no", at), null)
 assert.equal(M.usageOf("{}", at), null)
 assert.equal(M.until(130 * 60000), "2h 10m")
