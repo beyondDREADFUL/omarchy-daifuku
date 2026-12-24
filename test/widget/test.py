@@ -178,8 +178,11 @@ def settings(s):
     check("size: on a vertical bar it grows along the bar", c.js("bar.vertical = true; var r = [w.implicitWidth, w.implicitHeight]; bar.vertical = false; return r") == [26, w0 + 3], (w0, c.js("bar.vertical = true; var r = [w.implicitWidth, w.implicitHeight]; bar.vertical = false; return r")))
     got(dict(colorful=False)); time.sleep(.1); plain = [l for l in c.sent() if l.startswith("color")][-1].split(" ")
     c.js("bar.barForeground = '#112233'"); time.sleep(.1); new = [l for l in c.sent() if l.startswith("color")][-1].split(" ")
+    r = c.js("""bar.barForeground = '#1c1c1e'; bar.background = '#b31e1e1e'; var r = [String(w.eyeColor)]
+        bar.barForeground = '#ffffff'; r.push(String(w.eyeColor)); bar.barForeground = '#d8dee9'; bar.background = '#2e3440'; r.push(String(w.eyeColor)); return r""")
+    check("colors: light eyes on a dark face, the bar's own otherwise", r == ["#f5f5f7", "#b31e1e1e", "#2e3440"], r)
     r = c.js("""w.settings = {}; bar.urgent = '#bf616a'; var r = [String(w.heartColor)]; bar.urgent = '#8a8a8d'; r.push(String(w.heartColor))
-        bar.background = '#ffffff'; r.push(String(w.heartColor)); bar.background = '#2e3440'; bar.urgent = '#bf616a'; return r""")
+        bar.barForeground = '#1c1c1e'; bar.background = '#ffffff'; r.push(String(w.heartColor)); bar.barForeground = '#d8dee9'; bar.background = '#2e3440'; bar.urgent = '#bf616a'; return r""")
     check("colors: the theme's, or its own where the theme is gray", r == ["#bf616a", "#ff7da3", "#e8447a"], r)
     check("colors: off uses the face's own, live with the theme", plain[1] == plain[3] == plain[4] and new[1] == new[4] == "#112233", (plain, new))
 

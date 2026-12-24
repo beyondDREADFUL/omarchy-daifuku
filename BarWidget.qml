@@ -273,7 +273,14 @@ BarWidget {
   }
 
   readonly property color faceColor: root.bar ? root.bar.barForeground : "#e6e6e8"
-  readonly property color eyeColor: root.bar ? root.bar.background : "#1f2029"
+  // A see-through bar turns its text, and so the face, dark over a bright
+  // wallpaper while its background stays the theme's. Eyes too close to the
+  // face to be seen take the opposite shade instead.
+  readonly property color eyeColor: {
+    var own = root.bar ? root.bar.background : "#1f2029"
+    if (Model.contrast(String(root.faceColor), String(own)) >= 3) return own
+    return Model.luminance(String(root.faceColor)) < 0.18 ? "#f5f5f7" : "#1f2029"
+  }
   // For the props: sparkle, note, bang and z, and hearts and blush.
   // A black and white theme has no color to lend, so they bring their own.
   readonly property bool onLightBar: root.eyeColor.hslLightness > 0.6
