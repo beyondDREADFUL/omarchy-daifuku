@@ -703,29 +703,32 @@ Item {
     // Toast buttons name the exact stop they were for, so an old toast can't
     // act on a later failure of the same thread.
     var ipc = function(label, method) { return ["--action", strings.t(label), "omarchy-shell", "beyond.daifuku", method, t.env, t.id, String(t.ended)] }
+    // One card per event: the thread is the title, and the line under it says
+    // what happened.
+    var waiting = function(line) { return still ? strings.t("toast.still").arg(line) : line }
     var toast
     switch (t.state) {
-      case "input": toast = ["normal", "󱜸", still ? "toast.still" : "toast.input", t.question || strings.t("heading.input"), open.slice(0, 1).concat([strings.t("answer")], open.slice(2))]; break
-      case "perm": toast = ["normal", "󰻌", still ? "toast.still" : "toast.perm", permLine(t), open.slice(0, 1).concat([strings.t("approve")], open.slice(2))]; break
-      case "done": toast = ["low", "󰗠", "toast.done", strings.t("finishedIn").arg(took), open]; break
+      case "input": toast = ["normal", waiting(t.question || strings.t("heading.input")), open.slice(0, 1).concat([strings.t("answer")], open.slice(2))]; break
+      case "perm": toast = ["normal", waiting(permLine(t)), open.slice(0, 1).concat([strings.t("approve")], open.slice(2))]; break
+      case "done": toast = ["low", strings.t("finishedIn").arg(took), open]; break
       case "failed":
         // Open goes first: clicking a toast's body runs its first action, and
         // that must never send anything.
-        toast = ["normal", "󰅙", "toast.failed", (t.failure && t.failure.message) || strings.t("failedAfter").arg(took), open.concat(ipc("resume", "resume"))]
+        toast = ["normal", t.failure && t.failure.message ? strings.t("toast.failed").arg(t.failure.message) : strings.t("failedAfter").arg(took), open.concat(ipc("resume", "resume"))]
         break
       case "limited":
         var phase = Model.limitPhase(t, Date.now(), undefined)
         var reset = t.failure ? t.failure.resetAt : 0
-        toast = ["normal", "󰔟", "toast.limited",
-          phase === "t3" || phase === "t3reset" ? strings.t("resumesAt").arg(clock(reset)) : phase === "reset" ? strings.t("limitReset") : strings.t("resetsAt").arg(clock(reset)),
+        toast = ["normal", phase === "reset" ? strings.t("limitReset")
+            : strings.t("toast.limited").arg(strings.t(phase === "t3" || phase === "t3reset" ? "resumesAt" : "resetsAt").arg(clock(reset))),
           phase === "wait" ? open.concat(ipc("resumeAtReset", "resumeAtReset"), ipc("snooze", "snooze"))
             : phase === "reset" ? open.concat(ipc("resume", "resume")) : open]
         break
       default: return
     }
     Util.execArgv(["omarchy-notification-send", "--app-name", "Daifuku",
-      "-u", still ? "critical" : toast[0], "-g", toast[1],
-      Model.safeArg(Model.toastText(strings.t(toast[2]).arg(t.title))), Model.safeArg(Model.toastText(toast[3]))].concat(toast[4]))
+      "-u", still ? "critical" : toast[0], "-i", "t3code",
+      Model.safeArg(Model.toastText(t.title)), Model.safeArg(Model.toastText(toast[1]))].concat(toast[2]))
   }
 
   function permLine(t) {
