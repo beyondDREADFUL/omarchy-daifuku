@@ -486,7 +486,7 @@ BarWidget {
     }
   }
   function chooseFace(name) { Util.execArgv(["omarchy", "bar", "set", "beyond.daifuku", "face", name]) }
-  LazyLoader { id: panelLoader; component: AgentPanel { widget: root; chip: faceContainer } }
+  LazyLoader { id: panelLoader; component: AgentPanel { widget: root; chip: root } }
 
   // A question in full, so a look is enough to know if it can wait.
   readonly property string tip: {
