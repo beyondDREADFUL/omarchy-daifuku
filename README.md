@@ -24,7 +24,7 @@ With no agents running, both show the plain face without a ring. Switch at the b
 
 ## Install
 
-You need Omarchy's Quattro shell and T3 Code. This adds Daifuku, builds the small program that draws it, and restarts the bar:
+You need Omarchy's Quattro shell and T3 Code, plus `jq`, `sqlite3` and Python 3. `ssh` is only for linked machines. This adds Daifuku, builds the small program that draws it, and restarts the bar:
 
 ```sh
 sudo pacman -S --needed gcc pkgconf wayland wayland-protocols
@@ -34,6 +34,23 @@ omarchy restart shell
 ```
 
 If you use T3 Live, turn it off first with `omarchy plugin disable siam.t3-live`. Together they would tell you everything twice.
+
+## Update or remove
+
+Build it again after every update:
+
+```sh
+omarchy plugin update beyond.daifuku
+~/.config/omarchy/plugins/beyond.daifuku/native/build.sh
+omarchy restart shell
+```
+
+To remove it, and what it remembered:
+
+```sh
+omarchy plugin remove beyond.daifuku
+rm -r ~/.local/state/omarchy-daifuku
+```
 
 ## Use
 
