@@ -11,6 +11,7 @@ import base64, json, os, socket, struct, subprocess, sys, time
 
 HOME = os.environ.get("T3CODE_HOME") or os.path.expanduser("~/.t3")
 LIMIT = 40
+LONGEST = 4_000_000  # of one message, however many pieces it comes in
 
 
 def t3(*args):
@@ -57,7 +58,7 @@ def messages(s, end):
         n = second & 127
         if n > 125:
             n = struct.unpack(">H" if n == 126 else ">Q", exactly(s, 2 if n == 126 else 8))[0]
-        if n > 4_000_000:
+        if len(whole) + n > LONGEST:
             raise ConnectionError("too long")
         data, op = exactly(s, n), first & 15
         if op == 8:

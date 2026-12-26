@@ -65,11 +65,11 @@ rm -r ~/.local/state/omarchy-daifuku
 
 `omarchy-shell beyond.daifuku toggle` opens the pop-up from a shortcut, and `omarchy-shell beyond.daifuku.face react hop` plays a reaction. All settings are listed in `manifest.json`.
 
-It reads T3 Code's database on this machine, and on linked machines it can reach over ssh. It sends a message to a thread only when you press Resume, or when a limit you chose "On reset" for ends. Claude usage comes from `t3 usage limits`, which gives the numbers T3 Code last heard. T3 Code asks Claude every 5 minutes. While the pop-up is open and the numbers are a minute old, Daifuku asks T3 Code to check now, as the refresh button on T3 Code's Limits page does: at most once a minute, and after a check that fails not again for 5 minutes, then 15, then an hour. For that it signs in to T3 Code on this machine with a read-only session, which it takes back right after. Account addresses are not kept.
+It reads T3 Code's database on this machine, and on up to 16 linked machines it can reach over ssh. It sends a message to a thread only when you press Resume, or when a limit you chose "On reset" for ends. Claude usage comes from `t3 usage limits`, which gives the numbers T3 Code last heard. T3 Code asks Claude every 5 minutes. While the pop-up is open and the numbers are a minute old, Daifuku asks T3 Code to check now, as the refresh button on T3 Code's Limits page does: at most once a minute, and after a check that fails not again for 5 minutes, then 15, then an hour. For that it signs in to T3 Code on this machine with a read-only session, which it takes back right after. Account addresses are not kept.
 
 ## Tests
 
-`test/motion/run.sh`, `test/widget/run.sh`, `test/t3/feed.test.sh`, `node test/t3/model.test.mjs` and `native/test.sh`.
+`test/motion/run.sh`, `test/widget/run.sh`, `test/t3/feed.test.sh`, `python3 -I test/t3/limits.test.py`, `node test/t3/model.test.mjs` and `native/test.sh`.
 
 ## Thanks
 

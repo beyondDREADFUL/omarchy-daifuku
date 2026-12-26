@@ -27,13 +27,7 @@ Item {
   // True after discovery's first complete answer; until then it retries every minute.
   property bool discovered: false
   property string linkedText: ""
-  readonly property var hosts: {
-    var out = [""]
-    Model.parseHosts(hostsText).concat(linked ? Model.parseHosts(linkedText) : []).forEach(function(h) {
-      if (out.indexOf(h) === -1) out.push(h)
-    })
-    return out
-  }
+  readonly property var hosts: Model.feedHosts(hostsText, linked ? linkedText : "")
 
   // host ("" for this machine) -> { env, threads } from that machine's feed.
   property var sources: ({})
@@ -871,8 +865,7 @@ Item {
       running: true
       command: feed.host === ""
         ? ["sh", root.feedPath, "keep"]
-        : ["sh", "-c", "exec ssh -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 \"$1\" sh -s < \"$2\"",
-           "sh", feed.host, root.feedPath]
+        : ["python3", "-I", root.localPath("remote_feed.py"), feed.host, root.feedPath]
       stdout: SplitParser {
         onRead: function(line) {
           var parsed = Model.parseLine(line)

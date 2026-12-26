@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 import vm from "node:vm"
 
 const src = readFileSync(new URL("../../Model.js", import.meta.url), "utf8").replace(".pragma library", "")
-const names = "parseHosts parseLine owner planExpired merge count stateKey transitions keys asking markStale glyph limitPhase snoozed dismissed actions toastText readable inkOn contrast phaseColor projectColor prLook t3Palette luminance stepText doingText lead brief briefStep kind barHeight stepsOf lastStep newestSaying tipLines prText permText escapeMarkup safeArg elapsed threadUrl usageOf urgent until askLines paceOf keptUsage accountOf usageAged mayCheck keptTry"
+const names = "parseHosts feedHosts parseLine owner planExpired merge count stateKey transitions keys asking markStale glyph limitPhase snoozed dismissed actions toastText readable inkOn contrast phaseColor projectColor prLook t3Palette luminance stepText doingText lead brief briefStep kind barHeight stepsOf lastStep newestSaying tipLines prText permText escapeMarkup safeArg elapsed threadUrl usageOf urgent until askLines paceOf keptUsage accountOf usageAged mayCheck keptTry"
 const M = vm.runInThisContext(`(() => { ${src}\nreturn { ${names.split(" ").join(", ")} } })()`)
 
 const env = "7262cf01-c98b-4af8-af5f-e943001b545d"
@@ -13,6 +13,12 @@ const id2 = "d6f5e8bb-2b83-43d5-8e6a-a1d71aa3ca38"
 
 // Hosts: commas, spaces, and nothing ssh could take as an option.
 assert.deepEqual(M.parseHosts(" mac, box2 ,,-oProxyCommand=x, a b"), ["mac", "box2"])
+
+// This machine first, then the named ones, each once, and an end to them.
+assert.deepEqual(M.feedHosts("mac, box2", "box2,box3"), ["", "mac", "box2", "box3"])
+const many = M.feedHosts("mine", Array.from({ length: 500 }, (_, i) => "h" + i).join())
+assert.equal(many.length, 17)
+assert.deepEqual(many.slice(0, 2), ["", "mine"])
 
 // Feed lines from another machine are untrusted: bad ids, unknown states and
 // junk are dropped, text is clipped, odd shapes become null.

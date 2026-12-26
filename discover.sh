@@ -11,7 +11,7 @@
 # the state dir), so a short outage never drops the machine or its plans.
 PATH="$HOME/.local/bin:$HOME/.t3/bin:$PATH"
 command -v t3 >/dev/null || exit 1
-envs=$(timeout 20 t3 environment list --json 2>/dev/null) || exit 1
+envs=$(timeout 20 t3 environment list --json 2>/dev/null | head -c 1000000)
 # Anything off-shape is a failed answer, never "no linked machines".
 printf '%s' "$envs" | jq -e 'type == "array" and all(.[]; type == "object" and (.environmentId | type) == "string"
   and (.urls == null or (.urls | type == "array" and all(.[]; type == "string"))))' >/dev/null 2>&1 || exit 1
@@ -25,7 +25,7 @@ known="$state/verified"
 fresh=$(mktemp) || exit 1
 trap 'rm -f "$fresh"' EXIT
 
-printf '%s\n' "$pairs" | sed -E 's#^([^ ]+) [a-z]+://#\1 #; s#[:/][^ ]*$##' | sort -u | while read -r id addr; do
+printf '%s\n' "$pairs" | sed -E 's#^([^ ]+) [a-z]+://#\1 #; s#[:/][^ ]*$##' | sort -u | head -n 64 | while read -r id addr; do
     # Hosts are data: no leading dash, so ssh can't read one as an option.
     case "$addr" in -*|*[!A-Za-z0-9.-]*|"") continue ;; esac
     case "$id" in *[!0-9a-fA-F-]*|"") continue ;; esac
@@ -36,7 +36,7 @@ printf '%s\n' "$pairs" | sed -E 's#^([^ ]+) [a-z]+://#\1 #; s#[:/][^ ]*$##' | so
       if [ "$h" = "$addr" ] || printf '%s\n' "$ips" | grep -qxF "$h"; then found=$alias; break; fi
     done
     if [ -n "$found" ]; then echo "$found"; continue; fi
-    remote=$(timeout 8 ssh -o BatchMode=yes -o ConnectTimeout=5 -- "$addr" 'cat "${T3CODE_HOME:-$HOME/.t3}/userdata/environment-id"' </dev/null 2>/dev/null)
+    remote=$(timeout 8 ssh -o BatchMode=yes -o ConnectTimeout=5 -- "$addr" 'cat "${T3CODE_HOME:-$HOME/.t3}/userdata/environment-id"' </dev/null 2>/dev/null | head -c 200)
     if [ "$remote" = "$id" ] || { [ -z "$remote" ] && grep -qxF "$id $addr" "$known" 2>/dev/null; }; then
       echo "$addr"
       echo "$id $addr" >>"$fresh"

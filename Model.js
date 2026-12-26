@@ -24,6 +24,18 @@ function parseHosts(text) {
     .filter(function(h) { return HOST.test(h) })
 }
 
+// Each linked machine costs an ssh and a feed, so there is an end to them.
+var MAX_LINKED = 16
+
+// This machine ("") first, then the ones the user named, then the ones found.
+function feedHosts(named, found) {
+  var out = [""]
+  parseHosts(named).concat(parseHosts(found)).forEach(function(h) {
+    if (out.length <= MAX_LINKED && out.indexOf(h) === -1) out.push(h)
+  })
+  return out
+}
+
 function clip(value, max) {
   return typeof value === "string" ? value.slice(0, max) : ""
 }
